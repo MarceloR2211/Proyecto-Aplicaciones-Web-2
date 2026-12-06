@@ -11,10 +11,10 @@ const authMiddleware = require('../middlewares/auth.middleware');
 // POST /api/auth/login - Iniciar sesión (Público)
 router.post('/login', login);
 
-// POST /api/auth/change-password - Cambiar contraseña (Protegido por Header)
+// POST /api/auth/change-password - Cambiar la contraseña propia (requiere JWT)
 router.post('/change-password', authMiddleware, changePassword);
 
-// POST /api/auth/logout - Cerrar sesión (Protegido por Header)
+// POST /api/auth/logout - Cerrar sesión (requiere JWT)
 router.post('/logout', authMiddleware, logout);
 
 module.exports = router;

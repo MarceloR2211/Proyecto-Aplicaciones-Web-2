@@ -43,6 +43,13 @@ const obtenerPorRol = async (req, res) => {
 const crearUsuario = async (req, res) => {
     try {
         const datosUsuario = { ...req.body };
+
+        // Solo un administrador autenticado puede elegir el rol (D2).
+        // En el registro público el rol siempre es 'usuario'.
+        const esAdmin = req.usuario && req.usuario.rol === 'admin';
+        if (!esAdmin) {
+            datosUsuario.rol = 'usuario';
+        }
         
         if (!datosUsuario.username || !datosUsuario.password || !datosUsuario.nombre_completo || !datosUsuario.email) {
             return res.status(400).json({ error: true, message: 'Los campos username, password, nombre completo y email son estrictamente obligatorios.' });

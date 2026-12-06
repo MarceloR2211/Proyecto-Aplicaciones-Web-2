@@ -31,4 +31,17 @@ module.exports = [
       'no-return-await': 'warn',
     },
   },
+  {
+    // Pruebas automatizadas (Jest + Supertest)
+    files: ["tests/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "commonjs",
+      globals: { ...globals.node, ...globals.jest },
+    },
+    rules: {
+      "max-lines-per-function": "off", // los bloques describe() agrupan varios casos
+      "no-console": "off",
+    },
+  },
 ];

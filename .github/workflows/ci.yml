@@ -62,21 +62,20 @@ jobs:
           retention-days: 14
 
   dependencias:
-    name: Backend · vulnerabilidades en dependencias (npm audit)
+    name: Vulnerabilidades en dependencias (npm audit)
     runs-on: ubuntu-latest
-    # Informativo mientras se corrige el hallazgo de npm audit del Anexo B
-    # (proxy-addr, body-parser, qs). Después de `npm audit fix` se quita esta línea
-    # y el job pasa a ser obligatorio.
-    continue-on-error: true
-    defaults:
-      run:
-        working-directory: backend_web2_proyecto
+    # Obligatorio desde la tarea T18: falla si aparece una vulnerabilidad alta o
+    # crítica en las dependencias de producción del backend o del frontend.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: npm audit (solo dependencias de producción, nivel alto o crítico)
+      - name: npm audit del backend (producción, nivel alto o crítico)
+        working-directory: backend_web2_proyecto
+        run: npm audit --omit=dev --audit-level=high
+      - name: npm audit del frontend (producción, nivel alto o crítico)
+        working-directory: frontend_web2_proyecto
         run: npm audit --omit=dev --audit-level=high
 
   frontend:

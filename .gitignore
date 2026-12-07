@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y credenciales (nunca subir)
+.env
+*.env
+!.env.example
+
+# Reportes generados
+coverage/
+reports/
+.scannerwork/
+
+# Sistema
+desktop.ini
+Thumbs.db
+.DS_Store

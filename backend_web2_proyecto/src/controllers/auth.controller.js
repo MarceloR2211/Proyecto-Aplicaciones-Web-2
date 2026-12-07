@@ -56,7 +56,7 @@ const login = async (req, res) => {
         console.error('Error en el inicio de sesión:', error);
         return res.status(500).json({ 
             error: true,
-            message: 'Error interno del servidor.' 
+            message: 'Error interno del servidor' 
         });
     }
 };

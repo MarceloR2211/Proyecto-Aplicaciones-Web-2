@@ -47,7 +47,7 @@ const crear = async (req, res) => {
             plan: nuevoPlan
         });
     } catch (error) {
-        return responderErrorInterno(res, 'planes.crear', error, 'No se pudo crear el plan.');
+        return responderErrorInterno(res, 'planes.crear', error);
     }
 };
 
@@ -74,7 +74,7 @@ const actualizar = async (req, res) => {
             plan: planActualizado
         });
     } catch (error) {
-        return responderErrorInterno(res, `planes.actualizar ${id}`, error, 'No se pudo actualizar el plan.');
+        return responderErrorInterno(res, `planes.actualizar ${id}`, error);
     }
 };
 

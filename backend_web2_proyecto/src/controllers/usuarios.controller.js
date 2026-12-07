@@ -70,7 +70,7 @@ const crearUsuario = async (req, res) => {
         if (error.code === '23505') {
             return res.status(409).json({ error: true, message: 'El nombre de usuario o el correo ya están registrados.' });
         }
-        return responderErrorInterno(res, 'usuarios.crearUsuario', error, 'No se pudo registrar el usuario.');
+        return responderErrorInterno(res, 'usuarios.crearUsuario', error);
     }
 };
 

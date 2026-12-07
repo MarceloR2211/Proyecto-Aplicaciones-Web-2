@@ -2,7 +2,7 @@
  * PU-26 a PU-28 · Capa de datos de tickets y facturación
  * Se reemplaza el pool de PostgreSQL por un doble de prueba para verificar que
  * los valores del usuario viajan SIEMPRE como parámetros ($1, $2, ...) y nunca
- * concatenados en el SQL (prevención de inyección SQL, RNF-03), y que los
+ * concatenados en el SQL (prevención de inyección SQL; ISO/IEC 25010, Seguridad: integridad), y que los
  * modelos devuelven null cuando no hay filas.
  */
 jest.mock('../../src/config/db', () => ({ query: jest.fn() }));

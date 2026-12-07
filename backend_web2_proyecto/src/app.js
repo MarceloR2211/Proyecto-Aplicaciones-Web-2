@@ -20,6 +20,9 @@ const uploadRoutes = require('./routes/upload.routes');
  */
 const app = express();
 
+// No anunciar la tecnología del servidor en la cabecera X-Powered-By (D23, SonarQube S5689)
+app.disable('x-powered-by');
+
 // CORS: el origen permitido se toma de la variable de entorno (D16)
 app.use(cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:4200',

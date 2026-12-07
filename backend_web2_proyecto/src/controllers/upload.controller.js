@@ -1,22 +1,23 @@
+/**
+ * Registra el comprobante recibido por upload.middleware (corrige D9).
+ * La ruta devuelta usa el nombre generado por el servidor, no el del cliente.
+ */
 const subirComprobante = (req, res) => {
-  try {
-    const nombreArchivo = req.body.nombreArchivo;
-    if (!nombreArchivo) {
-      return res
-        .status(400)
-        .json({ error: "No se proporcionó nombre de archivo" });
+    if (!req.file) {
+        return res.status(400).json({
+            error: true,
+            message: 'Debe adjuntar el comprobante en el campo "comprobante".'
+        });
     }
 
-    res.json({
-      mensaje: "Comprobante registrado correctamente",
-      nombreArchivo,
-      ruta: `/uploads/comprobantes/${nombreArchivo}`,
+    return res.status(201).json({
+        error: false,
+        mensaje: 'Comprobante registrado correctamente',
+        nombreArchivo: req.file.filename,
+        ruta: `/uploads/comprobantes/${req.file.filename}`,
     });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
 };
 
 module.exports = {
-  subirComprobante
+    subirComprobante
 };

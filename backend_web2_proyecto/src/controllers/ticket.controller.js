@@ -1,4 +1,9 @@
 const TicketModel = require('../models/ticket.model');
+const { responderErrorInterno } = require('../utils/errores');
+
+// Valores permitidos por las restricciones CHECK de la tabla tickets (D10)
+const PRIORIDADES_VALIDAS = ['baja', 'media', 'alta'];
+const ESTADOS_VALIDOS = ['abierto', 'en_proceso', 'resuelto', 'cerrado'];
 
 // Crear un Ticket Base
 const crearTicket = async (req, res) => {
@@ -10,6 +15,13 @@ const crearTicket = async (req, res) => {
             return res.status(400).json({
                 error: true,
                 message: 'El título y la descripción son obligatorios.'
+            });
+        }
+
+        if (prioridad !== undefined && !PRIORIDADES_VALIDAS.includes(prioridad)) {
+            return res.status(400).json({
+                error: true,
+                message: 'La prioridad debe ser baja, media o alta.'
             });
         }
 
@@ -27,10 +39,7 @@ const crearTicket = async (req, res) => {
         });
 
     } catch (error) {
-        return res.status(500).json({
-            error: true,
-            message: error.message
-        });
+        return responderErrorInterno(res, 'tickets.crearTicket', error);
     }
 };
 
@@ -51,7 +60,7 @@ const obtenerTicketPorId = async (req, res) => {
 
         return res.status(200).json({ error: false, ticket });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.obtenerTicketPorId', error);
     }
 };
 
@@ -62,7 +71,7 @@ const obtenerTicketsDelCliente = async (req, res) => {
         const tickets = await TicketModel.obtenerTicketsDelCliente(usuarioId);
         return res.status(200).json({ error: false, tickets });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.obtenerTicketsDelCliente', error);
     }
 };
 
@@ -72,7 +81,7 @@ const obtenerTodosLosTickets = async (req, res) => {
         const tickets = await TicketModel.obtenerTodosLosTickets();
         return res.status(200).json({ error: false, tickets });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.obtenerTodosLosTickets', error);
     }
 };
 
@@ -82,8 +91,7 @@ const actualizarEstadoTicket = async (req, res) => {
         const { ticketId } = req.params;
         const { estado } = req.body;
 
-        const estadosValidos = ['abierto', 'en_proceso', 'resuelto', 'cerrado'];
-        if (!estadosValidos.includes(estado)) {
+        if (!ESTADOS_VALIDOS.includes(estado)) {
             return res.status(400).json({ error: true, message: 'El estado enviado es inválido.' });
         }
 
@@ -94,7 +102,7 @@ const actualizarEstadoTicket = async (req, res) => {
 
         return res.status(200).json({ error: false, message: 'Estado actualizado correctamente.', ticket: ticketActualizado });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.actualizarEstadoTicket', error);
     }
 };
 
@@ -110,7 +118,7 @@ const eliminarTicket = async (req, res) => {
 
         return res.status(200).json({ error: false, message: 'Ticket purgado del sistema de forma permanente.' });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.eliminarTicket', error);
     }
 };
 
@@ -150,7 +158,7 @@ const enviarMensajeTicket = async (req, res) => {
 
         return res.status(201).json({ error: false, message: 'Mensaje enviado con éxito.', respuesta: nuevoMensaje });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.enviarMensajeTicket', error);
     }
 };
 
@@ -172,7 +180,7 @@ const listarMensajesTicket = async (req, res) => {
         const mensajes = await TicketModel.obtenerMensajesPorTicket(ticketId);
         return res.status(200).json({ error: false, mensajes });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'tickets.listarMensajesTicket', error);
     }
 };
 

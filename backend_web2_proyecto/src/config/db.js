@@ -13,7 +13,7 @@ const pool = new Pool({
 });
 
 // Verificación inicial de conexión
-pool.query('SELECT NOW()', (err, res) => {
+pool.query('SELECT NOW()', (err) => {
     if (err) {
         console.error('Error crítico en PostgreSQL:', err.message);
     } else {

@@ -1,0 +1,104 @@
+# Integración continua - Proyecto Final de Calidad de Software (tarea T17, sección 12)
+# Se ejecuta en cada push a main y en cada pull request hacia main.
+# Un PR solo puede fusionarse si todos los jobs obligatorios terminan en verde
+# (criterio de la Definición de Hecho, sección 8, y protección de la rama main).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend · lint, pruebas y cobertura (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: backend_web2_proyecto
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: backend_web2_proyecto/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # 0 errores y como máximo las 48 advertencias de hoy: el número solo puede bajar
+      - name: Análisis estático (ESLint)
+        run: npm run lint:ci
+
+      # Jest + Supertest; falla si la cobertura baja de 60 % de líneas (jest.config.js)
+      - name: Pruebas unitarias y de integración con cobertura
+        run: npm run test:coverage -- --ci
+
+      - name: Resumen de cobertura
+        if: always() && hashFiles('backend_web2_proyecto/coverage/coverage-summary.json') != ''
+        run: node ../.github/scripts/resumen-cobertura.js coverage/coverage-summary.json
+
+      - name: Guardar reporte de cobertura
+        if: always() && matrix.node == 24
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-backend
+          path: backend_web2_proyecto/coverage/
+          retention-days: 14
+
+  dependencias:
+    name: Backend · vulnerabilidades en dependencias (npm audit)
+    runs-on: ubuntu-latest
+    # Informativo mientras se corrige el hallazgo de npm audit del Anexo B
+    # (proxy-addr, body-parser, qs). Después de `npm audit fix` se quita esta línea
+    # y el job pasa a ser obligatorio.
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: backend_web2_proyecto
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: npm audit (solo dependencias de producción, nivel alto o crítico)
+        run: npm audit --omit=dev --audit-level=high
+
+  frontend:
+    name: Frontend · pruebas y compilación
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_web2_proyecto
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend_web2_proyecto/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas unitarias (Vitest)
+        run: npx ng test --watch=false
+
+      - name: Compilación de producción
+        run: npx ng build

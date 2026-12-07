@@ -5,7 +5,8 @@
  * subida (multer) + controladores + manejo de errores. Los modelos se reemplazan
  * por dobles de prueba; los archivos se guardan en una carpeta temporal.
  *
- * Verifican los defectos D9, D10 y D11 y los requisitos RNF-03 y RNF-04.
+ * Verifican los defectos D9, D10 y D11 y los requisitos RNF-05 y RNF-07. El acceso
+ * por dueño a tickets y facturas sigue el mismo criterio que RNF-03.
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -53,7 +54,7 @@ afterAll(() => {
   delete process.env.UPLOAD_DIR;
 });
 
-describe('PI-07 · Subida de comprobantes (D9)', () => {
+describe('PI-07 · Subida de comprobantes (D9, RNF-05)', () => {
   const pdf = Buffer.from('%PDF-1.4\n% comprobante de prueba\n');
 
   test('sin token responde 401 y sin archivo responde 400', async () => {
@@ -76,20 +77,20 @@ describe('PI-07 · Subida de comprobantes (D9)', () => {
     expect(fs.readdirSync(carpetaSubidas)).not.toContain('malicioso.pdf');
   });
 
-  test('rechaza con 400 tipos no permitidos y archivos de más de 2 MB', async () => {
+  test('rechaza con 400 tipos no permitidos y archivos de más de 5 MB', async () => {
     const exe = await request(app).post('/api/upload/comprobante').set(bearer(cliente))
       .attach('comprobante', Buffer.from('MZ'), { filename: 'virus.exe', contentType: 'application/x-msdownload' });
     expect(exe.status).toBe(400);
     expect(exe.body.message).toMatch(/PDF, JPG o PNG/);
 
     const grande = await request(app).post('/api/upload/comprobante').set(bearer(cliente))
-      .attach('comprobante', Buffer.alloc(2 * 1024 * 1024 + 1), { filename: 'grande.pdf', contentType: 'application/pdf' });
+      .attach('comprobante', Buffer.alloc(5 * 1024 * 1024 + 1), { filename: 'grande.pdf', contentType: 'application/pdf' });
     expect(grande.status).toBe(400);
-    expect(grande.body.message).toMatch(/2 MB/);
+    expect(grande.body.message).toMatch(/5 MB/);
   });
 });
 
-describe('PI-08 · Ciclo de vida de un ticket de soporte (RNF-04, D10)', () => {
+describe('PI-08 · Ciclo de vida de un ticket de soporte (D10; acceso por dueño como RNF-03)', () => {
   test('el cliente abre un ticket, otro cliente no lo ve y el admin lo resuelve', async () => {
     const ticket = { id: 30, usuario_id: 5, estado: 'abierto', titulo: 'Sin internet' };
     TicketModel.crearTicket.mockResolvedValue(ticket);
@@ -118,7 +119,7 @@ describe('PI-08 · Ciclo de vida de un ticket de soporte (RNF-04, D10)', () => {
   });
 });
 
-describe('PI-09 · Facturas: acceso por dueño y validación de estado (RNF-03, D10)', () => {
+describe('PI-09 · Facturas: acceso por dueño y validación de estado (D10; acceso por dueño como RNF-03)', () => {
   test('un cliente no ve facturas ajenas ni puede marcarlas como pagadas', async () => {
     FacturacionModel.obtenerFacturaPorId.mockResolvedValue({ id: 70, usuario_id: 5, estado: 'pendiente' });
 
@@ -134,7 +135,7 @@ describe('PI-09 · Facturas: acceso por dueño y validación de estado (RNF-03, 
   });
 });
 
-describe('PI-10 · Los errores de la base de datos no llegan al cliente (D11)', () => {
+describe('PI-10 · Los errores de la base de datos no llegan al cliente (D11, RNF-07)', () => {
   test('responde 500 con un mensaje genérico y sin detalles de PostgreSQL', async () => {
     const errorBD = new Error('column "comprobante_pdf" of relation "facturas" does not exist');
     FacturacionModel.obtenerFacturas.mockRejectedValue(errorBD);
@@ -143,7 +144,7 @@ describe('PI-10 · Los errores de la base de datos no llegan al cliente (D11)', 
     for (const ruta of ['/api/facturas/admin/todas', '/api/tickets/admin/todos']) {
       const res = await request(app).get(ruta).set(bearer(admin));
       expect(res.status).toBe(500);
-      expect(res.body).toEqual({ error: true, message: 'Error interno del servidor.' });
+      expect(res.body).toEqual({ error: true, message: 'Error interno del servidor' });
     }
   });
 });

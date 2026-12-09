@@ -4,7 +4,7 @@
  * + controladores + utilidades JWT y bcrypt. Enfoque ascendente: la capa de
  * datos (modelos) se reemplaza por dobles de prueba con datos controlados.
  *
- * Verifican los requisitos RNF-01, RNF-03 y RNF-04 y los defectos D1 a D4.
+ * Verifican los requisitos RNF-01, RNF-03 y RNF-04 y los defectos D1 a D4 y D23.
  */
 jest.mock('../../src/config/db', () => ({ query: jest.fn(), connect: jest.fn() }));
 jest.mock('../../src/models/auth.models', () => ({
@@ -165,5 +165,17 @@ describe('PI-06 · Un cliente solo ve su propio perfil y contratos (D4, RNF-03)'
 
     expect(propio.status).toBe(200);
     expect(admin.status).toBe(200);
+  });
+});
+
+describe('PI-11 · El servidor no revela la tecnología usada (D23)', () => {
+  test('ni la ruta de salud ni una ruta protegida envían la cabecera X-Powered-By', async () => {
+    const salud = await request(app).get('/');
+    const protegida = await request(app).get('/api/usuarios');
+
+    expect(salud.status).toBe(200);
+    expect(protegida.status).toBe(401);
+    expect(salud.headers['x-powered-by']).toBeUndefined();
+    expect(protegida.headers['x-powered-by']).toBeUndefined();
   });
 });

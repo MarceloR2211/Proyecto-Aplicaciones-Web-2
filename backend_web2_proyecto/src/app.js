@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const app = express();
 
 // Importar rutas unificadas y corregidas
 const authRoutes = require('./routes/auth.routes');
@@ -9,16 +8,21 @@ const dashboardRoutes = require('./routes/dashboard.routes');
 const consultasRoutes = require('./routes/consultas.routes');
 const planesRoutes = require('./routes/planes.routes');
 const comentariosRoutes = require('./routes/comentarios.routes');
-const ticketRoutes = require('./routes/ticket.routes'); // Centralizado a la convención .routes.js
-const facturacionRoutes = require('./routes/facturacion.routes'); // Centralizado a la convención .routes.js
-const uploadRoutes = require('./routes/upload.routes'); // Centralizado a la convención .routes.js
+const ticketRoutes = require('./routes/ticket.routes');
+const facturacionRoutes = require('./routes/facturacion.routes');
+const uploadRoutes = require('./routes/upload.routes');
 
-// Importar cron job de facturación automática
-require('./cron/billingCron');
+/**
+ * Configuración de la aplicación Express.
+ * Este módulo solo arma la app y la exporta: no abre el puerto ni inicia el cron,
+ * para que las pruebas (Supertest) puedan usarla sin levantar el servidor.
+ * El arranque real está en server.js.
+ */
+const app = express();
 
-// Configuración de CORS para permitir solicitudes desde el frontend
+// CORS: el origen permitido se toma de la variable de entorno (D16)
 app.use(cors({
-    origin: 'http://localhost:4200',
+    origin: process.env.CORS_ORIGIN || 'http://localhost:4200',
     credentials: true
 }));
 
@@ -41,7 +45,4 @@ app.use('/api/tickets', ticketRoutes);
 app.use('/api/facturas', facturacionRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Inicialización del servidor
-app.listen(3000, () => { 
-    console.log('Servidor ejecutándose en http://localhost:3000'); 
-});
+module.exports = app;

@@ -1,4 +1,5 @@
 const ConsultasModel = require('../models/consultas.model');
+const { responderErrorInterno } = require('../utils/errores');
 
 // Registrar una nueva consulta (Público para cualquier visitante)
 const crearContacto = async (req, res) => {
@@ -22,10 +23,7 @@ const crearContacto = async (req, res) => {
             consulta: nuevaConsulta
         });
     } catch (error) {
-        return res.status(500).json({
-            error: true,
-            message: error.message
-        });
+        return responderErrorInterno(res, 'consultas.crearContacto', error);
     }
 };
 
@@ -35,10 +33,7 @@ const listarConsultas = async (req, res) => {
         const consultas = await ConsultasModel.listarConsultas();
         return res.json(consultas);
     } catch (error) {
-        return res.status(500).json({
-            error: true,
-            message: error.message
-        });
+        return responderErrorInterno(res, 'consultas.listarConsultas', error);
     }
 };
 
@@ -70,10 +65,7 @@ const actualizarEstadoConsulta = async (req, res) => {
             consulta: consultaActualizada
         });
     } catch (error) {
-        return res.status(500).json({
-            error: true,
-            message: error.message
-        });
+        return responderErrorInterno(res, 'consultas.actualizarEstadoConsulta', error);
     }
 };
 

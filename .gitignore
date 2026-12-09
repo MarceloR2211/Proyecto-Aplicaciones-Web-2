@@ -18,3 +18,6 @@ Thumbs.db
 
 # SonarQube (carpeta de trabajo local del escáner)
 .scannerwork/
+
+# Comprobantes subidos por los usuarios (D9)
+uploads/

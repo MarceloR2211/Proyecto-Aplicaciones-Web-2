@@ -1,4 +1,5 @@
 const PlanModel = require('../models/planes.model');
+const { responderErrorInterno } = require('../utils/errores');
 
 // Obtener todos los planes del catálogo
 const obtenerTodos = async (req, res) => {
@@ -39,15 +40,14 @@ const crear = async (req, res) => {
     }
 
     try {
-        const nuevoPlan = await PlanModel.crear(req.body);
+        const nuevoPlan = await PlanModel.crear({ nombre_plan, tipo_plan, velocidad, precio, descripcion, estado });
         return res.status(201).json({
             error: false,
             message: 'Plan de internet creado exitosamente.',
             plan: nuevoPlan
         });
     } catch (error) {
-        console.error('Error al crear un plan:', error);
-        return res.status(400).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'planes.crear', error);
     }
 };
 
@@ -64,7 +64,7 @@ const actualizar = async (req, res) => {
     }
 
     try {
-        const planActualizado = await PlanModel.actualizar(id, req.body);
+        const planActualizado = await PlanModel.actualizar(id, { nombre_plan, tipo_plan, velocidad, precio, descripcion, estado });
         if (!planActualizado) {
             return res.status(404).json({ error: true, message: 'No se encontró el plan de internet para actualizar.' });
         }
@@ -74,8 +74,7 @@ const actualizar = async (req, res) => {
             plan: planActualizado
         });
     } catch (error) {
-        console.error(`Error al actualizar el plan ${id}:`, error);
-        return res.status(400).json({ error: true, message: error.message });
+        return responderErrorInterno(res, `planes.actualizar ${id}`, error);
     }
 };
 

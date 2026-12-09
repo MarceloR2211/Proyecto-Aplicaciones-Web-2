@@ -1,4 +1,5 @@
 const Model = require('../models/usuarios.model');
+const { responderErrorInterno } = require('../utils/errores');
 const { hashPassword } = require('../utils/bcrypt');
 
 // Listar todos los usuarios con sus estados contractuales (Solo Admin)
@@ -65,8 +66,11 @@ const crearUsuario = async (req, res) => {
             usuario: nuevoUsuario
         });
     } catch (error) {
-        console.error('Error en controlador crearUsuario:', error);
-        return res.status(400).json({ error: true, message: error.message });
+        // 23505 = violación de UNIQUE en PostgreSQL (usuario o correo repetido)
+        if (error.code === '23505') {
+            return res.status(409).json({ error: true, message: 'El nombre de usuario o el correo ya están registrados.' });
+        }
+        return responderErrorInterno(res, 'usuarios.crearUsuario', error);
     }
 };
 

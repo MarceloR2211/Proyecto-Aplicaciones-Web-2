@@ -1,4 +1,5 @@
 const ComentarioModel = require('../models/comentario.model');
+const { responderErrorInterno } = require('../utils/errores');
 
 // Obtener todos los comentarios aprobados o públicos
 const obtenerTodos = async (req, res) => {
@@ -6,7 +7,7 @@ const obtenerTodos = async (req, res) => {
         const comentarios = await ComentarioModel.obtenerTodos();
         return res.status(200).json({ error: false, comentarios });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'comentarios.obtenerTodos', error);
     }
 };
 
@@ -21,7 +22,7 @@ const obtenerPorId = async (req, res) => {
         }
         return res.status(200).json({ error: false, comentario });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'comentarios.obtenerPorId', error);
     }
 };
 
@@ -53,7 +54,7 @@ const crear = async (req, res) => {
             comentario: nuevoComentario
         });
     } catch (error) {
-        return res.status(400).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'comentarios.crear', error);
     }
 };
 
@@ -85,7 +86,7 @@ const actualizar = async (req, res) => {
             comentario: comentarioActualizado
         });
     } catch (error) {
-        return res.status(400).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'comentarios.actualizar', error);
     }
 };
 
@@ -96,7 +97,7 @@ const eliminar = async (req, res) => {
         await ComentarioModel.eliminar(id);
         return res.status(200).json({ error: false, message: 'Comentario removido del sistema de forma permanente.' });
     } catch (error) {
-        return res.status(500).json({ error: true, message: error.message });
+        return responderErrorInterno(res, 'comentarios.eliminar', error);
     }
 };
 

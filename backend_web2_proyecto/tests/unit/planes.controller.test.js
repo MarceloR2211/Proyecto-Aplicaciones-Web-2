@@ -37,3 +37,26 @@ describe('PlanesController.crear', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ error: false }));
   });
 });
+
+describe('PlanesController.crear · asignación masiva (D17)', () => {
+  test('PU-11: solo pasa al modelo los seis campos validados, aunque el body traiga otros', async () => {
+    PlanModel.crear.mockResolvedValue({ id: 11, ...planValido });
+    const res = crearRes();
+
+    await crear({ body: { ...planValido, id: 999, usuario_id: 1, rol: 'admin' } }, res);
+
+    expect(PlanModel.crear).toHaveBeenCalledWith(planValido);
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  test('PU-12: si la BD falla responde 500 sin mostrar el error interno (D11)', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    PlanModel.crear.mockRejectedValue(new Error('duplicate key value violates unique constraint "planes_pkey"'));
+    const res = crearRes();
+
+    await crear({ body: planValido }, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(JSON.stringify(res.json.mock.calls[0][0])).not.toMatch(/constraint|planes_pkey/);
+  });
+});

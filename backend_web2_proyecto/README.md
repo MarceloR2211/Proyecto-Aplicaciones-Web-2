@@ -59,22 +59,22 @@ Este documento contiene la estructura y centralización definitiva de las rutas 
 
 | Método | Endpoint | Middleware / Seguridad | Descripción |
 | :--- | :--- | :--- | :--- |
-| **POST** | `/api/auth/login` | Público | Iniciar sesión en el sistema (Genera JWT). |
-| **POST** | `/api/auth/change-password` | `authMiddleware` | Cambiar la contraseña del usuario en sesión. |
-| **POST** | `/api/auth/logout` | `authMiddleware` | Cerrar la sesión actual e invalidar el token. |
+| **POST** | `/api/auth/login` | Público | Iniciar sesión. Devuelve un JWT firmado (vigencia 8 h) que se envía en `Authorization: Bearer <token>`. |
+| **POST** | `/api/auth/change-password` | `authMiddleware` | Cambiar la contraseña del usuario del token. Requiere `currentPassword`, `newPassword` y `confirmPassword`. |
+| **POST** | `/api/auth/logout` | `authMiddleware` | Cerrar la sesión. El cliente descarta el token; el JWT deja de ser válido al vencer. |
 
 ### Usuarios y Clientes (`/api/usuarios`)
 *Módulo unificado que centraliza el CRUD y perfiles tanto de administradores como de clientes.*
 
 | Método | Endpoint | Middleware / Seguridad | Descripción |
 | :--- | :--- | :--- | :--- |
-| **POST** | `/api/usuarios` | Público / Libre | Registro de nuevos usuarios o creación manual. |
+| **POST** | `/api/usuarios` | Público (`authOpcional`) | Registro de clientes (rol siempre `usuario`). Solo un admin con token puede crear otro admin. |
 | **GET** | `/api/usuarios` | `authMiddleware`, `roleMiddleware(['admin'])` | Listar todos los usuarios con sus contratos. |
 | **GET** | `/api/usuarios/rol/:rol` | `authMiddleware`, `roleMiddleware(['admin'])` | Filtrar y listar usuarios según su rol. |
-| **GET** | `/api/usuarios/:id` | `authMiddleware` | Obtener el perfil específico de un usuario por ID. |
+| **GET** | `/api/usuarios/:id` | `authMiddleware`, `propietarioOAdmin` | Obtener el perfil de un usuario (solo el propio, o cualquiera si es admin). |
 | **PUT** | `/api/usuarios/:id` | `authMiddleware`, `roleMiddleware(['admin'])` | Actualizar datos personales y contractuales de un usuario. |
 | **DELETE** | `/api/usuarios/:id` | `authMiddleware`, `roleMiddleware(['admin'])` | Eliminar permanentemente un usuario de la base de datos. |
-| **GET** | `/api/usuarios/:id/contratos` | `authMiddleware` | Consultar los contratos asociados a un usuario específico. |
+| **GET** | `/api/usuarios/:id/contratos` | `authMiddleware`, `propietarioOAdmin` | Consultar los contratos de un usuario (solo los propios, o cualquiera si es admin). |
 
 ### Dashboard (`/api`)
 *Métricas e información estadística consolidada según el rol del usuario.*

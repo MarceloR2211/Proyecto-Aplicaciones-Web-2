@@ -54,7 +54,7 @@ async function crearUsuarioAdmin() {
         console.log('\n¡Admin creado exitosamente con el script limpio!');
         console.log(`ID: ${resultado.rows[0].id} | Rol: ${resultado.rows[0].rol}`);
         console.log('-------------------------------------------');
-        console.log(`Usa en Postman -> x-usuario-id: ${resultado.rows[0].id}`);
+        console.log('Inicia sesión en POST /api/auth/login y usa el token como "Authorization: Bearer <token>".');
 
     } catch (error) {
         if (error.code === '23505') {

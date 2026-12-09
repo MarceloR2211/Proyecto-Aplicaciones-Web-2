@@ -33,7 +33,7 @@ export class AuthService {
       .pipe(
         tap((res) => {
           if (!res.error) {
-            this.guardarSesion(res.simulatedSession, res.user);
+            this.guardarSesion({ token: res.token }, res.user);
           }
         })
       );
@@ -66,7 +66,12 @@ export class AuthService {
 
   obtenerSesion(): SesionActiva | null {
     const raw = localStorage.getItem(SESION_KEY);
-    return raw ? (JSON.parse(raw) as SesionActiva) : null;
+    if (!raw) {
+      return null;
+    }
+    const sesion = JSON.parse(raw) as Partial<SesionActiva>;
+    // Sesiones guardadas con el formato anterior (sin token) ya no son válidas
+    return sesion.token ? { token: sesion.token } : null;
   }
 
   private leerUsuarioGuardado(): Usuario | null {

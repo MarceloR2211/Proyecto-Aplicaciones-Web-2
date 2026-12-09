@@ -15,22 +15,18 @@ export interface Usuario {
 export interface LoginResponse {
   error: boolean;
   message: string;
-  simulatedSession: {
-    userId: number;
-    userRol: string;
-  };
+  token: string; // JWT firmado por el backend (Authorization: Bearer <token>)
   user: Usuario;
 }
 
 // Lo que persistimos en localStorage tras un login exitoso
 export interface SesionActiva {
-  userId: number;
-  userRol: string;
+  token: string;
 }
 
 // ===== CAMBIO DE CONTRASEÑA =====
 export interface ChangePasswordRequest {
-  username: string;
+  currentPassword: string; // el backend identifica al usuario por el token (D3)
   newPassword: string;
   confirmPassword: string;
 }
@@ -45,7 +41,7 @@ export interface ChangePasswordResponse {
 export interface LogoutResponse {
   error: boolean;
   message: string;
-  clearHeaders: boolean;
+  clearToken: boolean;
   redirectTo: string;
 }
 
@@ -60,7 +56,7 @@ export interface RegistroUsuarioRequest {
   fecha_nacimiento?: string;
   ubigeo?: string;
   zona?: string;
-  rol?: 'admin' | 'usuario'; // por defecto 'usuario' si se omite
+  // El rol no se envía: el backend registra siempre como 'usuario' (D2)
 }
 
 export interface RegistroUsuarioResponse {

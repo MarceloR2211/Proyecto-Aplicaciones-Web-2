@@ -1,31 +1,44 @@
+const { verificarToken, extraerToken } = require('../utils/jwt');
+
 /**
- * Middleware para simular autenticación mediante Headers
- * Reemplaza la verificación de tokens JWT por lectura directa de x-usuario-id
+ * Middleware de autenticación con JWT (corrige D1).
+ * La identidad y el rol se obtienen SOLO del token firmado por el servidor.
+ * Las cabeceras x-usuario-id / x-usuario-rol que usaba la versión anterior
+ * ya no se leen: enviarlas no otorga ningún permiso.
  */
 const authMiddleware = (req, res, next) => {
-    const usuarioId = req.headers["x-usuario-id"];
-    const usuarioRol = req.headers["x-usuario-rol"] || "usuario";
+    const token = extraerToken(req);
 
-    if (!usuarioId) {
-        return res.status(401).json({ 
-            error: true, 
-            message: "Usuario no autenticado" 
+    if (!token) {
+        return res.status(401).json({
+            error: true,
+            message: 'Usuario no autenticado'
         });
     }
 
-    const id = Number(usuarioId);
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ 
-            error: true, 
-            message: "Usuario inválido" 
+    try {
+        req.usuario = verificarToken(token);
+        return next();
+    } catch {
+        return res.status(401).json({
+            error: true,
+            message: 'Sesión inválida o vencida. Inicie sesión nuevamente.'
         });
     }
+};
 
-    // Guardamos los datos simulados en el objeto request
-    req.usuario = { id, rol: usuarioRol };
-    next();
-
-    
+/**
+ * Variante opcional: si llega un token válido identifica al usuario,
+ * y si no llega token continúa como visitante (sin req.usuario).
+ * Se usa en el registro público para saber si quien registra es un admin (D2).
+ */
+const authOpcional = (req, res, next) => {
+    const token = extraerToken(req);
+    if (!token) {
+        return next();
+    }
+    return authMiddleware(req, res, next);
 };
 
 module.exports = authMiddleware;
+module.exports.authOpcional = authOpcional;

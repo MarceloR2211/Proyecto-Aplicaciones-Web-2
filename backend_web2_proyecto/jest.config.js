@@ -9,5 +9,6 @@ module.exports = {
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'lcov', 'html'],
+  setupFiles: ['<rootDir>/tests/setup.js'],
   clearMocks: true,
 };

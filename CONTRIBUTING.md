@@ -30,6 +30,19 @@ Tipos: `fix`, `feat`, `test`, `docs`, `chore`, `refactor`. Un commit = un cambio
 4. Se fusiona con *squash merge* cuando: hay 1 aprobación, GitHub Actions está en verde y no hay conversaciones abiertas.
 5. Borrar la rama después de fusionar.
 
+### Verificaciones automáticas (GitHub Actions, `.github/workflows/ci.yml`)
+| Job | Qué revisa | ¿Bloquea el PR? |
+|---|---|---|
+| Backend (Node 22 y 24) | `npm run lint:ci`: 0 errores y como máximo 48 advertencias de ESLint | Sí |
+| | `npm run test:coverage`: todas las pruebas pasan y la cobertura de líneas es ≥ 60 % | Sí |
+| Frontend | `ng test --watch=false` y `ng build` | Sí |
+| Dependencias | `npm audit --omit=dev --audit-level=high` | No, por ahora (hallazgo abierto en el Anexo B) |
+
+Antes de abrir el PR, ejecutar lo mismo en local: `npm run lint:ci` y `npm run test:coverage` en el backend, y `npx ng test --watch=false` en el frontend.
+Si se corrigen advertencias de ESLint, bajar el número de `--max-warnings` en `package.json` para que no vuelvan a subir.
+
+**Protección de `main`** (Settings → Branches → Add rule, patrón `main`): exigir pull request con 1 aprobación, exigir que pasen los checks *Backend (Node 22)*, *Backend (Node 24)* y *Frontend*, y no permitir push directo.
+
 ## 4. Secretos
 - Nunca subir `src/config/.env`. Copiar `src/config/.env.example` como `.env` y completar los valores localmente.
 - El token de SonarQube y otras claves de CI van en *GitHub Secrets*, no en el código.

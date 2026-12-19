@@ -1,6 +1,7 @@
 const Model = require('../models/usuarios.model');
 const { responderErrorInterno } = require('../utils/errores');
 const { hashPassword } = require('../utils/bcrypt');
+const { validarRegistro } = require('../utils/validaciones');
 
 // Listar todos los usuarios con sus estados contractuales (Solo Admin)
 const listarUsuarios = async (req, res) => {
@@ -43,23 +44,26 @@ const obtenerPorRol = async (req, res) => {
 // Crear un nuevo usuario desde cero (Administración o registro manual seguro)
 const crearUsuario = async (req, res) => {
     try {
-        const datosUsuario = { ...req.body };
+        // Solo se toman los campos permitidos; primer_login lo fija el modelo (D32)
+        const {
+            username, password, nombre_completo, email,
+            dni, telefono, fecha_nacimiento, ubigeo, zona, rol
+        } = req.body ?? {};
+
+        const mensajeError = validarRegistro({ username, password, nombre_completo, email });
+        if (mensajeError) {
+            return res.status(400).json({ error: true, message: mensajeError });
+        }
 
         // Solo un administrador autenticado puede elegir el rol (D2).
         // En el registro público el rol siempre es 'usuario'.
         const esAdmin = req.usuario && req.usuario.rol === 'admin';
-        if (!esAdmin) {
-            datosUsuario.rol = 'usuario';
-        }
-        
-        if (!datosUsuario.username || !datosUsuario.password || !datosUsuario.nombre_completo || !datosUsuario.email) {
-            return res.status(400).json({ error: true, message: 'Los campos username, password, nombre completo y email son estrictamente obligatorios.' });
-        }
-        
-        // Encriptación segura de la contraseña mediante tu utilidad centralizada
-        datosUsuario.password = await hashPassword(datosUsuario.password);
-        
-        const nuevoUsuario = await Model.crearUsuario(datosUsuario);
+
+        const nuevoUsuario = await Model.crearUsuario({
+            username, nombre_completo, email, dni, telefono, fecha_nacimiento, ubigeo, zona,
+            rol: esAdmin ? rol : 'usuario',
+            password: await hashPassword(password)
+        });
         return res.status(201).json({
             error: false,
             message: 'Usuario registrado exitosamente en el sistema.',

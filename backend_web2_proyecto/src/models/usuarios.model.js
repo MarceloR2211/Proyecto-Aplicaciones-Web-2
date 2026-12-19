@@ -54,7 +54,13 @@ const obtenerPorId = async (id) => {
  */
 const obtenerPorRol = async (rol) => {
     try {
-        const queryText = 'SELECT * FROM public.usuarios WHERE rol = $1 ORDER BY id DESC;';
+        // Columnas explícitas: el hash de la contraseña nunca sale de la base de datos (D31)
+        const queryText = `
+            SELECT id, username, dni, nombre_completo, email, telefono, fecha_nacimiento, ubigeo, zona, rol, primer_login
+            FROM public.usuarios
+            WHERE rol = $1
+            ORDER BY id DESC;
+        `;
         const result = await pool.query(queryText, [rol]);
         return result.rows;
     } catch (error) {

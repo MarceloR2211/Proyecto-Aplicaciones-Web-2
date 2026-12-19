@@ -4,7 +4,7 @@
  * + controladores + utilidades JWT y bcrypt. Enfoque ascendente: la capa de
  * datos (modelos) se reemplaza por dobles de prueba con datos controlados.
  *
- * Verifican los requisitos RNF-01, RNF-03 y RNF-04 y los defectos D1 a D4 y D23.
+ * Verifican los requisitos RNF-01, RNF-03 y RNF-04 y los defectos D1 a D4, D23 y D32 a D34.
  */
 jest.mock('../../src/config/db', () => ({ query: jest.fn(), connect: jest.fn() }));
 jest.mock('../../src/models/auth.models', () => ({
@@ -177,5 +177,67 @@ describe('PI-11 · El servidor no revela la tecnología usada (D23)', () => {
     expect(protegida.status).toBe(401);
     expect(salud.headers['x-powered-by']).toBeUndefined();
     expect(protegida.headers['x-powered-by']).toBeUndefined();
+  });
+});
+
+describe('PI-12 · El registro solo pasa al modelo los campos permitidos (D32)', () => {
+  const registro = {
+    username: 'cliente9', password: 'Clave123', nombre_completo: 'Cliente Nueve', email: 'c9@mail.com', dni: '12345678',
+  };
+
+  test('descarta primer_login y cualquier campo que no sea del formulario', async () => {
+    UsuariosModel.crearUsuario.mockResolvedValue({ id: 9, username: 'cliente9', rol: 'usuario' });
+
+    const res = await request(app).post('/api/usuarios').send({ ...registro, primer_login: 0, id: 1 });
+
+    expect(res.status).toBe(201);
+    const enviado = UsuariosModel.crearUsuario.mock.calls[0][0];
+    expect(enviado).not.toHaveProperty('primer_login');
+    expect(enviado).not.toHaveProperty('id');
+    expect(enviado).toMatchObject({ username: 'cliente9', dni: '12345678', rol: 'usuario' });
+    expect(enviado.password).not.toBe('Clave123');
+  });
+});
+
+describe('PI-13 · El registro valida la contraseña y el correo (D33)', () => {
+  const registro = { username: 'cliente9', password: 'Clave123', nombre_completo: 'Cliente Nueve', email: 'c9@mail.com' };
+
+  test.each([
+    ['contraseña de 1 carácter', { password: 'a' }],
+    ['contraseña de 5 caracteres (límite inferior)', { password: 'abcde' }],
+    ['contraseña numérica', { password: 12345678 }],
+    ['correo sin arroba', { email: 'correo.com' }],
+    ['correo sin dominio', { email: 'c9@mail' }],
+    ['correo de más de 100 caracteres', { email: `${'a'.repeat(100)}@mail.com` }],
+  ])('rechaza con 400: %s', async (_caso, cambio) => {
+    const res = await request(app).post('/api/usuarios').send({ ...registro, ...cambio });
+
+    expect(res.status).toBe(400);
+    expect(UsuariosModel.crearUsuario).not.toHaveBeenCalled();
+  });
+
+  test('rechaza con 400 una petición sin cuerpo', async () => {
+    const res = await request(app).post('/api/usuarios');
+    expect(res.status).toBe(400);
+  });
+
+  test('acepta una contraseña de 6 caracteres (límite válido)', async () => {
+    UsuariosModel.crearUsuario.mockResolvedValue({ id: 9 });
+    const res = await request(app).post('/api/usuarios').send({ ...registro, password: 'abcdef' });
+    expect(res.status).toBe(201);
+  });
+});
+
+describe('PI-14 · El cambio de contraseña rechaza valores que no son texto (D34)', () => {
+  test.each([
+    ['newPassword numérica', { currentPassword: 'Actual123', newPassword: 12345678, confirmPassword: 12345678 }],
+    ['currentPassword numérica', { currentPassword: 12345678, newPassword: 'Nueva123', confirmPassword: 'Nueva123' }],
+  ])('responde 400 y no 500: %s', async (_caso, cuerpo) => {
+    AuthModel.buscarPorId.mockResolvedValue({ id: 5, rol: 'usuario', password: await hashPassword('Actual123') });
+
+    const res = await request(app).post('/api/auth/change-password').set(bearer(tokenCliente(5))).send(cuerpo);
+
+    expect(res.status).toBe(400);
+    expect(AuthModel.actualizarPasswordPorId).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,850 @@
+<div class="admin-layout d-flex flex-column min-vh-100 bg-light">
+  <!-- Navbar Global (Arriba fijo) -->
+  <app-navbar class="w-100"></app-navbar>
+
+  <!-- Contenedor Principal Flexible -->
+  <div class="container-fluid flex-grow-1 py-4">
+    <div class="row h-100 g-4">
+      <!-- Sidebar de Navegación (Izquierda fija en pantallas grandes) -->
+      <aside class="col-lg-3 col-xl-2 col-12">
+        <div
+          class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top"
+          style="top: 100px; z-index: 1020"
+        >
+          <div class="card-body p-0">
+            <div class="bg-primary text-white p-4">
+              <h5 class="mb-0 fw-bold">Admin ISP</h5>
+              <small class="opacity-75">Panel de Gestión</small>
+            </div>
+            <div class="list-group list-group-flush">
+              <button
+                (click)="setTab('resumen')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'resumen'"
+              >
+                <i class="bi bi-speedometer2 me-3"></i> Resumen Operativo
+              </button>
+              <button
+                (click)="setTab('planes')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'planes'"
+              >
+                <i class="bi bi-wifi me-3"></i> Catálogo de Planes
+              </button>
+              <button
+                (click)="setTab('usuarios')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'usuarios'"
+              >
+                <i class="bi bi-people me-3"></i> Usuarios & Roles
+              </button>
+              <button
+                (click)="setTab('tickets')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'tickets'"
+              >
+                <i class="bi bi-ticket-perforated me-3"></i> Tickets de Soporte
+              </button>
+              <button
+                (click)="setTab('consultas')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'consultas'"
+              >
+                <i class="bi bi-envelope-paper me-3"></i> Gestión de Consultas
+              </button>
+              <button
+                (click)="setTab('comentarios')"
+                class="list-group-item list-group-item-action border-0 py-3 d-flex align-items-center"
+                [class.active]="activeTab === 'comentarios'"
+              >
+                <i class="bi bi-chat-quote me-3"></i> Moderación Reseñas
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área de Contenido (A la derecha del Sidebar) -->
+      <main class="col-lg-9 col-xl-10 col-12">
+        <!-- KPIs Superiores -->
+        <div class="row g-4 mb-4" *ngIf="metricas">
+          <div class="col-sm-6 col-xl-3">
+            <div
+              class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-primary border-4"
+            >
+              <div class="d-flex align-items-center">
+                <div
+                  class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded-3 text-primary"
+                >
+                  <i class="bi bi-people-fill fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h4 class="mb-0 fw-bold">{{metricas.clientesActivos}}</h4>
+                  <p class="text-muted small mb-0">Clientes Totales</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div
+              class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-success border-4"
+            >
+              <div class="d-flex align-items-center">
+                <div
+                  class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded-3 text-success"
+                >
+                  <i class="bi bi-check-circle-fill fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h4 class="mb-0 fw-bold">{{metricas.serviciosActivos}}</h4>
+                  <p class="text-muted small mb-0">Servicios Activos</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div
+              class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-warning border-4"
+            >
+              <div class="d-flex align-items-center">
+                <div
+                  class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded-3 text-warning"
+                >
+                  <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h4 class="mb-0 fw-bold">{{metricas.ticketsPendientes}}</h4>
+                  <p class="text-muted small mb-0">Tickets de Soporte</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div
+              class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-danger border-4"
+            >
+              <div class="d-flex align-items-center">
+                <div
+                  class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded-3 text-danger"
+                >
+                  <i class="bi bi-cash-stack fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h4 class="mb-0 fw-bold">
+                    S/. {{metricas.porCobrar | number:'1.2-2'}}
+                  </h4>
+                  <p class="text-muted small mb-0">Por Cobrar</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section">
+
+          <!-- VISTA: RESUMEN OPERATIVO -->
+          <div
+            *ngIf="activeTab === 'resumen'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white fade-in"
+          >
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+              <div>
+                <h4 class="fw-bold text-primary mb-1">Resumen Operativo</h4>
+                <p class="text-muted mb-0">
+                  Vista general del estado actual de la plataforma.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline-primary rounded-pill px-4"
+                (click)="cargarDatos()"
+                [disabled]="isLoading()"
+              >
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Actualizar
+              </button>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-md-6 col-xl-3">
+                <button
+                  type="button"
+                  class="summary-card summary-card-primary"
+                  (click)="setTab('planes')"
+                >
+                  <div class="summary-icon">
+                    <i class="bi bi-wifi"></i>
+                  </div>
+                  <div>
+                    <span class="summary-value">{{ planes.length }}</span>
+                    <span class="summary-label">Planes registrados</span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <button
+                  type="button"
+                  class="summary-card summary-card-warning"
+                  (click)="setTab('tickets')"
+                >
+                  <div class="summary-icon">
+                    <i class="bi bi-ticket-perforated"></i>
+                  </div>
+                  <div>
+                    <span class="summary-value">{{ ticketsPendientes }}</span>
+                    <span class="summary-label">Tickets pendientes</span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <button
+                  type="button"
+                  class="summary-card summary-card-info"
+                  (click)="setTab('consultas')"
+                >
+                  <div class="summary-icon">
+                    <i class="bi bi-envelope-paper"></i>
+                  </div>
+                  <div>
+                    <span class="summary-value">{{ consultasPendientes }}</span>
+                    <span class="summary-label">Consultas pendientes</span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <button
+                  type="button"
+                  class="summary-card summary-card-success"
+                  (click)="setTab('comentarios')"
+                >
+                  <div class="summary-icon">
+                    <i class="bi bi-chat-square-text"></i>
+                  </div>
+                  <div>
+                    <span class="summary-value">{{ comentarios.length }}</span>
+                    <span class="summary-label">Reseñas por moderar</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-4 mt-1">
+              <div class="col-lg-7">
+                <div class="operational-panel h-100">
+                  <h6 class="fw-bold text-primary mb-3">
+                    Estado de atención
+                  </h6>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span>Consultas atendidas</span>
+                    <strong>{{ consultasAtendidas }} / {{ consultas.length }}</strong>
+                  </div>
+
+                  <div class="progress mb-4">
+                    <div
+                      class="progress-bar bg-success"
+                      role="progressbar"
+                      [style.width.%]="porcentajeConsultasAtendidas"
+                    ></div>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span>Tickets resueltos o cerrados</span>
+                    <strong>{{ ticketsFinalizados }} / {{ tickets.length }}</strong>
+                  </div>
+
+                  <div class="progress">
+                    <div
+                      class="progress-bar bg-primary"
+                      role="progressbar"
+                      [style.width.%]="porcentajeTicketsFinalizados"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-5">
+                <div class="operational-panel h-100">
+                  <h6 class="fw-bold text-primary mb-3">
+                    Accesos rápidos
+                  </h6>
+
+                  <div class="d-grid gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-light border text-start"
+                      (click)="setTab('tickets')"
+                    >
+                      <i class="bi bi-ticket-perforated me-2 text-primary"></i>
+                      Gestionar tickets
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-light border text-start"
+                      (click)="setTab('consultas')"
+                    >
+                      <i class="bi bi-envelope-check me-2 text-success"></i>
+                      Atender consultas
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-light border text-start"
+                      (click)="setTab('planes')"
+                    >
+                      <i class="bi bi-router me-2 text-warning"></i>
+                      Administrar planes
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISTA: TICKETS -->
+          <div
+            *ngIf="activeTab === 'tickets'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white fade-in"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="fw-bold text-primary mb-0">Tickets de Soporte</h4>
+              <span
+                class="badge bg-light text-primary border px-3 py-2 rounded-pill"
+                >{{tickets.length}} Tickets Totales</span
+              >
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="bg-light">
+                  <tr class="small text-muted text-uppercase">
+                    <th class="border-0">ID / Cliente</th>
+                    <th class="border-0">Asunto</th>
+                    <th class="border-0">Descripción</th>
+                    <th class="border-0 text-center">Prioridad</th>
+                    <th class="border-0 text-center">Fecha Creación</th>
+                    <th class="border-0 text-center">Estado</th>
+                    <th class="border-0 text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let t of tickets">
+                    <td>
+                      <div class="fw-bold">#{{t.id}}</div>
+                      <small class="text-muted">{{t.nombre_completo}}</small>
+                    </td>
+                    <td>
+                      <div class="fw-bold text-dark">{{t.titulo}}</div>
+                    </td>
+                    <td>
+                      <span
+                        class="text-secondary text-truncate d-inline-block"
+                        style="max-width: 200px"
+                        title="{{t.descripcion}}"
+                        >{{t.descripcion}}</span
+                      >
+                    </td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill"
+                        [class.bg-danger]="t.prioridad === 'alta'"
+                        [class.bg-warning]="t.prioridad === 'media'"
+                        [class.bg-info]="t.prioridad === 'baja'"
+                      >
+                        {{t.prioridad | uppercase}}
+                      </span>
+                    </td>
+                    <td class="text-center small">
+                      {{t.fecha_creacion | date:'shortDate'}}
+                    </td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill"
+                        [class.bg-danger]="t.estado === 'abierto'"
+                        [class.bg-warning]="t.estado === 'en_proceso'"
+                        [class.bg-success]="t.estado === 'resuelto'"
+                        [class.bg-secondary]="t.estado === 'cerrado'"
+                      >
+                        {{t.estado | uppercase}}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <select
+                        class="form-select form-select-sm ticket-status-select ms-auto"
+                        [ngModel]="t.estado"
+                        (ngModelChange)="actualizarEstadoTicket(t.id, $event)"
+                        [disabled]="isSubmitting()"
+                        aria-label="Cambiar estado del ticket"
+                      >
+                        <option value="abierto">Abierto</option>
+                        <option value="en_proceso">En proceso</option>
+                        <option value="resuelto">Resuelto</option>
+                        <option value="cerrado">Cerrado</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="tickets.length === 0" class="text-center py-5">
+              <i
+                class="bi bi-ticket-perforated fs-1 text-muted opacity-50 d-block mb-3"
+              ></i>
+              <p class="text-muted">
+                No hay tickets de soporte registrados actualmente.
+              </p>
+            </div>
+          </div>
+
+
+          <!-- VISTA: CONSULTAS -->
+          <div
+            *ngIf="activeTab === 'consultas'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white fade-in"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h4 class="fw-bold text-primary mb-1">Gestión de Consultas</h4>
+                <p class="text-muted small mb-0">
+                  Marca como atendidas las consultas que ya fueron gestionadas.
+                </p>
+              </div>
+
+              <span class="badge bg-light text-primary border px-3 py-2 rounded-pill">
+                {{ consultasPendientes }} pendientes
+              </span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="bg-light">
+                  <tr class="small text-muted text-uppercase">
+                    <th class="border-0">Cliente</th>
+                    <th class="border-0">Correo / Teléfono</th>
+                    <th class="border-0 text-center">Fecha</th>
+                    <th class="border-0">Asunto</th>
+                    <th class="border-0 text-center">Estado</th>
+                    <th class="border-0 text-end">Acciones</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let c of consultas">
+                    <td>
+                      <div class="fw-bold">{{ c.nombre }}</div>
+                      <small class="text-muted">DNI: {{ c.dni }}</small>
+                    </td>
+
+                    <td>
+                      <div class="small">
+                        <i class="bi bi-envelope me-1"></i>{{ c.email }}
+                      </div>
+                      <div class="small">
+                        <i class="bi bi-telephone me-1"></i>{{ c.telefono }}
+                      </div>
+                    </td>
+
+                    <td class="text-center small">
+                      {{ c.fecha_creacion | date:'shortDate' }}
+                    </td>
+
+                    <td>
+                      <span
+                        class="text-truncate d-inline-block"
+                        style="max-width: 180px"
+                        [title]="c.motivo_consulta"
+                      >
+                        {{ c.motivo_consulta }}
+                      </span>
+                    </td>
+
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill px-3 py-2"
+                        [class.bg-warning]="!esConsultaAtendida(c)"
+                        [class.text-dark]="!esConsultaAtendida(c)"
+                        [class.bg-success]="esConsultaAtendida(c)"
+                      >
+                        {{ esConsultaAtendida(c) ? 'ATENDIDO' : 'PENDIENTE' }}
+                      </span>
+                    </td>
+
+                    <td class="text-end text-nowrap">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm me-2"
+                        (click)="verConsulta(c)"
+                      >
+                        <i class="bi bi-eye me-1"></i>
+                        Ver detalle
+                      </button>
+
+                      <button
+                        *ngIf="!esConsultaAtendida(c)"
+                        type="button"
+                        class="btn btn-sm btn-outline-success rounded-pill px-3"
+                        (click)="marcarConsultaAtendida(c)"
+                        [disabled]="isSubmitting()"
+                      >
+                        <i class="bi bi-check-circle me-1"></i>
+                        Atendido
+                      </button>
+
+                      <button
+                        *ngIf="esConsultaAtendida(c)"
+                        type="button"
+                        class="btn btn-sm btn-success rounded-pill px-3"
+                        disabled
+                      >
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Atendido
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div *ngIf="consultas.length === 0" class="text-center py-5">
+              <i class="bi bi-inbox fs-1 text-muted opacity-50 d-block mb-3"></i>
+              <p class="text-muted mb-0">
+                No hay consultas registradas actualmente.
+              </p>
+            </div>
+          </div>
+
+          <!-- VISTA: PLANES -->
+          <div
+            *ngIf="activeTab === 'planes'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 fade-in"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="fw-bold text-primary mb-0">Catálogo de Planes</h4>
+              <button
+                class="btn btn-primary rounded-pill px-4"
+                data-bs-toggle="modal"
+                data-bs-target="#planModal"
+              >
+                <i class="bi bi-plus-lg me-2"></i>Nuevo Plan
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr class="small text-muted">
+                    <th>Plan</th>
+                    <th>Tipo</th>
+                    <th>Velocidad</th>
+                    <th>Precio</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let p of planes">
+                    <td class="fw-bold text-dark">{{p.nombre_plan}}</td>
+                    <td>
+                      <span class="badge bg-light text-dark border"
+                        >{{p.tipo_plan | uppercase}}</span
+                      >
+                    </td>
+                    <td>{{p.velocidad}}</td>
+                    <td class="fw-bold">S/. {{p.precio}}</td>
+                    <td class="text-end">
+                      <button
+                        class="btn btn-sm btn-outline-danger border-0"
+                        (click)="eliminarPlan(p.id)"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VISTA: USUARIOS -->
+          <div
+            *ngIf="activeTab === 'usuarios'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 fade-in"
+          >
+            <h4 class="fw-bold text-primary mb-4">Usuarios del Sistema</h4>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr class="small text-muted">
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let u of usuarios">
+                    <td class="fw-bold">{{u.username}}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.bg-primary]="u.rol === 'admin'"
+                        [class.bg-info]="u.rol === 'usuario'"
+                        >{{u.rol | uppercase}}</span
+                      >
+                    </td>
+                    <td><span class="badge bg-success">Activo</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VISTA: COMENTARIOS -->
+          <div
+            *ngIf="activeTab === 'comentarios'"
+            class="card border-0 shadow-sm rounded-4 p-4 mb-4 fade-in"
+          >
+            <h4 class="fw-bold text-primary mb-4">Moderación de Reseñas</h4>
+            <div *ngFor="let c of comentarios" class="border-bottom py-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="fw-bold mb-1">
+                    {{c.usuario}}
+                    <small class="text-muted ms-2">{{c.planContratado}}</small>
+                  </h6>
+                  <p class="mb-0 text-secondary">"{{c.texto}}"</p>
+                </div>
+                <div class="ms-3">
+                  <button
+                    class="btn btn-sm btn-success rounded-pill px-3 me-2"
+                    (click)="moderarComentario(c.id, 'aprobado')"
+                  >
+                    Aprobar
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                    (click)="moderarComentario(c.id, 'rechazado')"
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer Fijo (Abajo al final de todo) -->
+  <app-footer class="w-100 mt-auto"></app-footer>
+</div>
+
+<!-- (Módulos de Modales intactos abajo) -->
+
+<!-- Modal Detalle de Consulta -->
+<div class="modal fade" id="consultaModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header bg-primary text-white border-0">
+        <h5 class="modal-title fw-bold">Detalle de la Consulta</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body p-4" *ngIf="consultaSeleccionada">
+        <div class="mb-3">
+          <span class="small fw-bold text-muted d-block">Cliente</span>
+          <div class="fs-5 fw-bold">{{consultaSeleccionada.nombre}}</div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-6">
+            <span class="small fw-bold text-muted d-block">DNI</span>
+            <div>{{consultaSeleccionada.dni}}</div>
+          </div>
+          <div class="col-6">
+            <span class="small fw-bold text-muted d-block">Teléfono</span>
+            <div>{{consultaSeleccionada.telefono || 'No especificado'}}</div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <span class="small fw-bold text-muted d-block">Correo Electrónico</span>
+          <div>{{consultaSeleccionada.email}}</div>
+        </div>
+        <div class="mb-3">
+          <span class="small fw-bold text-muted d-block">Fecha</span>
+          <div>{{consultaSeleccionada.fecha_creacion | date:'medium'}}</div>
+        </div>
+        <div class="mb-3">
+          <span class="small fw-bold text-muted d-block">Motivo / Mensaje</span>
+          <div class="p-3 bg-light rounded-3 text-secondary" style="white-space: pre-wrap;">
+            {{consultaSeleccionada.motivo_consulta}}
+          </div>
+        </div>
+        <div class="mb-0">
+          <span class="small fw-bold text-muted d-block">Estado</span>
+          <span
+            class="badge rounded-pill"
+            [class.bg-warning]="!esConsultaAtendida(consultaSeleccionada)"
+            [class.text-dark]="!esConsultaAtendida(consultaSeleccionada)"
+            [class.bg-success]="esConsultaAtendida(consultaSeleccionada)"
+          >
+            {{ esConsultaAtendida(consultaSeleccionada) ? 'ATENDIDO' : 'PENDIENTE' }}
+          </span>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button
+          type="button"
+          class="btn btn-secondary rounded-pill px-4"
+          data-bs-dismiss="modal"
+        >
+          Cerrar
+        </button>
+        <button
+          *ngIf="consultaSeleccionada && !esConsultaAtendida(consultaSeleccionada)"
+          type="button"
+          class="btn btn-success rounded-pill px-4"
+          (click)="marcarConsultaAtendida(consultaSeleccionada)"
+          [disabled]="isSubmitting()"
+        >
+          <i class="bi bi-check-circle me-2"></i>
+          Marcar como atendido
+        </button>
+
+        <button
+          *ngIf="consultaSeleccionada && esConsultaAtendida(consultaSeleccionada)"
+          type="button"
+          class="btn btn-success rounded-pill px-4"
+          disabled
+        >
+          <i class="bi bi-check-circle-fill me-2"></i>
+          Consulta atendida
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Planes (Reutilizado) -->
+<div class="modal fade" id="planModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header bg-primary text-white border-0">
+        <h5 class="modal-title fw-bold">Gestión de Plan</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+          id="closePlanModal"
+        ></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Nombre del Plan</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="nuevoPlan.nombre_plan"
+          />
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Tipo</label>
+            <select class="form-select" [(ngModel)]="nuevoPlan.tipo_plan">
+              <option value="residencial">Residencial</option>
+              <option value="empresarial">Empresarial</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Velocidad</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="nuevoPlan.velocidad"
+            />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Precio (S/.)</label>
+          <input
+            type="number"
+            class="form-control"
+            [(ngModel)]="nuevoPlan.precio"
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Estado</label>
+          <select class="form-select" [(ngModel)]="nuevoPlan.estado">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button
+          type="button"
+          class="btn btn-primary rounded-pill w-100 py-3 fw-bold"
+          (click)="crearOActualizarPlan()"
+        >
+          GUARDAR PLAN
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal de respuesta -->
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div
+        class="modal-header border-0"
+        [class.bg-success]="isSuccess"
+        [class.bg-danger]="!isSuccess"
+      >
+        <h5 class="modal-title fw-bold text-white">
+          {{ feedbackTitle }}
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+
+      <div class="modal-body p-4 text-center">
+        <i
+          class="bi fs-1 mb-3 d-block"
+          [class.bi-check-circle-fill]="isSuccess"
+          [class.bi-x-circle-fill]="!isSuccess"
+          [class.text-success]="isSuccess"
+          [class.text-danger]="!isSuccess"
+        ></i>
+
+        <p class="mb-0 fw-medium">{{ feedbackMessage }}</p>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button
+          type="button"
+          class="btn rounded-pill px-4"
+          [class.btn-success]="isSuccess"
+          [class.btn-danger]="!isSuccess"
+          data-bs-dismiss="modal"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

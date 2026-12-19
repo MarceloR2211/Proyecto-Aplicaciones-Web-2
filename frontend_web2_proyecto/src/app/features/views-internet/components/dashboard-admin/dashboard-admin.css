@@ -1,0 +1,240 @@
+:host {
+  --sidebar-width: 280px;
+  --primary: #27187E;
+  --secondary: #758BFD;
+  --accent: #AEB8FE;
+  --background: #F1F2F6;
+  --cta: #FF8600;
+}
+
+.text-corporate-primary {
+  color: var(--primary);
+}
+
+.bg-corporate-primary {
+  background-color: var(--primary);
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--background);
+}
+
+/* Sidebar Estilos */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--primary);
+  color: white;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  transition: all 0.3s;
+}
+
+.sidebar-header {
+  padding: 2rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-admin {
+  padding: 1rem 0;
+}
+
+.nav-admin .nav-link {
+  color: rgba(255,255,255,0.7);
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.nav-admin .nav-link:hover, .nav-admin .nav-link.active {
+  color: white;
+  background-color: rgba(255,255,255,0.1);
+  border-left: 4px solid var(--cta);
+}
+
+/* Main Content Area */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 2rem;
+}
+
+/* KPI Cards */
+.kpi-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.2s;
+}
+
+.kpi-card:hover {
+  transform: translateY(-5px);
+}
+
+.kpi-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+/* Badge States */
+.badge-stable {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.badge-saturado {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+/* Table Customization */
+.table-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.table th {
+  background-color: #f8f9fa;
+  color: var(--primary);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.progress {
+  height: 8px;
+}
+
+.sidebar-admin {
+  width: 280px;
+  background-color: #27187E;
+  color: white;
+  min-height: 100vh;
+}
+
+.nav-link-sidebar {
+  color: rgba(255,255,255,0.7);
+  display: block;
+  padding: 0.8rem 1rem;
+  text-decoration: none;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.nav-link-sidebar:hover,
+.nav-link-sidebar.active {
+  color: white;
+  background-color: rgba(255,255,255,0.1);
+  box-shadow: inset 4px 0 0 #FF8600;
+}
+
+
+/* Resumen operativo */
+.summary-card {
+  width: 100%;
+  min-height: 125px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 16px;
+  text-align: left;
+  background: #ffffff;
+  box-shadow: 0 5px 18px rgba(39, 24, 126, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 26px rgba(39, 24, 126, 0.14);
+}
+
+.summary-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 1.45rem;
+}
+
+.summary-value,
+.summary-label {
+  display: block;
+}
+
+.summary-value {
+  color: var(--primary);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.35rem;
+}
+
+.summary-label {
+  color: #6c757d;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.summary-card-primary .summary-icon {
+  color: #27187e;
+  background: rgba(39, 24, 126, 0.12);
+}
+
+.summary-card-warning .summary-icon {
+  color: #8a5a00;
+  background: rgba(255, 193, 7, 0.2);
+}
+
+.summary-card-info .summary-icon {
+  color: #055160;
+  background: rgba(13, 202, 240, 0.18);
+}
+
+.summary-card-success .summary-icon {
+  color: #0f5132;
+  background: rgba(25, 135, 84, 0.15);
+}
+
+.operational-panel {
+  padding: 1.25rem;
+  border: 1px solid #e9ecef;
+  border-radius: 16px;
+  background: #fafbff;
+}
+
+/* El select nativo evita que el menú de acciones quede recortado
+   dentro del contenedor responsive de la tabla. */
+.ticket-status-select {
+  width: 145px;
+  cursor: pointer;
+}
+
+.table-responsive {
+  padding-bottom: 0.25rem;
+}
+
+@media (max-width: 767px) {
+  .ticket-status-select {
+    width: 130px;
+  }
+}

@@ -1,0 +1,50 @@
+.footer-corporate {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  letter-spacing: 0.5px;
+}
+
+.hover-text-light:hover {
+  color: #fff !important;
+  transition: color 0.3s ease;
+}
+
+.hover-opacity-100:hover {
+  opacity: 1 !important;
+  transition: opacity 0.3s ease;
+}
+
+.border-warning {
+  border-color: #FF8600 !important;
+}
+
+.list-unstyled li a {
+  font-size: 0.95rem;
+}
+
+.footer-corporate .text-muted {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.footer-corporate p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.footer-corporate a {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-corporate a:hover {
+  color: #ffffff;
+}
+
+.footer-corporate a,
+.footer-corporate .text-muted {
+  color: #6c757d !important;
+  transition: color 0.3s ease;
+}
+
+.footer-corporate a:hover,
+.footer-corporate .hover-text-light:hover {
+  color: #ffffff !important;
+}
+

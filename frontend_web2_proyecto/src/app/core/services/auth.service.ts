@@ -74,7 +74,37 @@ export class AuthService {
     return sesion.token ? { token: sesion.token } : null;
   }
 
+  /** Indica si hay un token guardado y todavía no vence (D35). */
+  tokenVigente(): boolean {
+    const token = this.obtenerSesion()?.token;
+    return !!token && this.leerVencimiento(token) > Date.now();
+  }
+
+  /** Cierra la sesión local si el token venció. Devuelve true si sigue activa. */
+  verificarSesion(): boolean {
+    if (this.usuarioSignal() !== null && !this.tokenVigente()) {
+      this.limpiarSesion();
+    }
+    return this.usuarioSignal() !== null;
+  }
+
+  // Solo lee la fecha de vencimiento; la firma la verifica el backend
+  private leerVencimiento(token: string): number {
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const { exp } = JSON.parse(atob(payload)) as { exp?: number };
+      return (exp ?? 0) * 1000;
+    } catch {
+      return 0;
+    }
+  }
+
   private leerUsuarioGuardado(): Usuario | null {
+    if (!this.tokenVigente()) {
+      localStorage.removeItem(SESION_KEY);
+      localStorage.removeItem(USUARIO_KEY);
+      return null;
+    }
     const raw = localStorage.getItem(USUARIO_KEY);
     return raw ? (JSON.parse(raw) as Usuario) : null;
   }

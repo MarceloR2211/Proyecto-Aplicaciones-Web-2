@@ -1,6 +1,7 @@
 const Model = require('../models/auth.models');
 const { comparePassword, hashPassword } = require('../utils/bcrypt');
 const { firmarToken } = require('../utils/jwt');
+const { validarCambioPassword } = require('../utils/validaciones');
 
 /**
  * Controlador para el inicio de sesión con Bcrypt
@@ -67,18 +68,11 @@ const login = async (req, res) => {
  * la contraseña actual. El campo "username" del cuerpo ya no se usa.
  */
 const changePassword = async (req, res) => {
-    const { currentPassword, newPassword, confirmPassword } = req.body;
+    const datos = req.body ?? {};
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-        return res.status(400).json({ error: true, message: 'Todos los campos son obligatorios.' });
-    }
-
-    if (newPassword.length < 6) {
-        return res.status(400).json({ error: true, message: 'La nueva contraseña debe tener al menos 6 caracteres.' });
-    }
-
-    if (newPassword !== confirmPassword) {
-        return res.status(400).json({ error: true, message: 'La nueva contraseña y la confirmación no coinciden.' });
+    const mensajeError = validarCambioPassword(datos);
+    if (mensajeError) {
+        return res.status(400).json({ error: true, message: mensajeError });
     }
 
     try {
@@ -88,13 +82,13 @@ const changePassword = async (req, res) => {
             return res.status(404).json({ error: true, message: 'Usuario no encontrado.' });
         }
 
-        const passwordActualCorrecta = await comparePassword(currentPassword, user.password);
+        const passwordActualCorrecta = await comparePassword(datos.currentPassword, user.password);
         if (!passwordActualCorrecta) {
             return res.status(401).json({ error: true, message: 'La contraseña actual es incorrecta.' });
         }
 
         // ENCRIPTACIÓN CON BCRYPT
-        const passwordHash = await hashPassword(newPassword);
+        const passwordHash = await hashPassword(datos.newPassword);
         const userUpdated = await Model.actualizarPasswordPorId(req.usuario.id, passwordHash);
 
         return res.status(200).json({ 
